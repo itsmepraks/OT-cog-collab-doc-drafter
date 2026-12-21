@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collab Docs Drafter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F3F5F4; --card: #FFFFFF; --ink: #17242A; --soft: #5A6970; --line: #D4DCDA;
+  --field: #F8FAF9; --accent: #1D5C63;
+  --high: #B3261E; --high-bg: #FCE8E6; --med: #8A5A00; --med-bg: #FFF3D6;
+  --low: #1E6B47; --low-bg: #E3F4EA; --unsure: #4A5568; --unsure-bg: #ECEFF3;
+  --mark: #FFE08A; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11181B; --card: #182226; --ink: #E3EBEA; --soft: #9AABAD; --line: #2C3A3F;
+    --field: #1F2B30; --accent: #6FC3C9;
+    --high: #FF8A80; --high-bg: #3B1E1C; --med: #F5C35B; --med-bg: #3A2F14;
+    --low: #7BD3A2; --low-bg: #16301F; --unsure: #B7C1CF; --unsure-bg: #263038;
+    --mark: #6B5A1E; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 1rem/1.55 "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1, h2, h3, h4 { font-family: "Archivo", system-ui, sans-serif; }
+h1 { font-weight: 800; font-size: clamp(2rem, 6vw, 3rem); line-height: 1; margin: 0 0 .5rem; letter-spacing: -0.02em; }
+.lede { color: var(--soft); margin: 0 0 1rem; max-width: 40rem; }
+.status { display: inline-flex; align-items: center; gap: .45rem; font-size: .9rem; color: var(--soft); margin-bottom: 1.75rem; }
+.dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--unsure); }
+.dot.ok { background: var(--low); } .dot.bad { background: var(--high); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; margin-bottom: 1.5rem; }
+label { display: block; font-weight: 600; font-size: .9rem; margin: 0 0 .3rem; }
+select { width: 100%; font: inherit; color: var(--ink); background: var(--field);
+  border: 1px solid var(--line); border-radius: 8px; padding: .55rem .7rem; }
+select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.about { color: var(--soft); font-size: .92rem; margin: .6rem 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+button.primary { font: inherit; font-weight: 600; border-radius: 999px; padding: .65rem 1.3rem; cursor: pointer;
+  border: 2px solid var(--accent); background: var(--accent); color: var(--card); }
+button:disabled { opacity: .55; cursor: wait; }
+.placeholder { color: var(--soft); }
+.waiting { display: flex; gap: .9rem; align-items: center; }
+.spinner { width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); flex: none; }
+@media (prefers-reduced-motion: no-preference) { .spinner { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } }
+.elapsed { font-variant-numeric: tabular-nums; }
+.verdict { border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: 1.1rem; }
+.verdict h2 { margin: 0; font-size: 1.6rem; }
+.verdict p { margin: .25rem 0 0; }
+.v-unsure { background: var(--unsure-bg); color: var(--unsure); }
+.v-med { background: var(--med-bg); color: var(--med); }
+.draft-flag { display: inline-block; font-size: .8rem; font-weight: 600; color: var(--med); background: var(--med-bg);
+  border-radius: 999px; padding: .1rem .6rem; margin-bottom: .6rem; }
+.draft h2 { font-size: 1.7rem; margin: 0 0 .2rem; }
+.draft h3 { font-size: 1.15rem; margin: 1.4rem 0 .3rem; }
+.draft .version { font-weight: 600; margin: 0 0 .8rem; }
+.banner { border-left: 4px solid var(--med); background: var(--med-bg); padding: .5rem .8rem; border-radius: 6px; margin: 0 0 1rem; }
+.cat { display: inline-block; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--accent); margin-right: .4rem; }
+.review { font-size: .85rem; font-style: italic; color: var(--med); font-weight: 400; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em;
+  background: var(--field); border: 1px solid var(--line); border-radius: 4px; padding: 0 .25em; overflow-wrap: anywhere; }
+ul.plain { margin: .3rem 0 0; padding-left: 1.2rem; }
+ul.plain li { margin: .25rem 0; overflow-wrap: anywhere; }
+.appendix h2 { font-size: 1.25rem; margin: 0 0 .2rem; }
+.appendix h3 { font-size: 1rem; margin: 1.3rem 0 .3rem; }
+.appendix h4 { font-size: .95rem; margin: 1rem 0 .2rem; }
+.quote { display: block; margin-top: .2rem; padding-left: .7rem; border-left: 3px solid var(--mark); font-style: italic; overflow-wrap: anywhere; }
+.sev { font-weight: 700; }
+.sev-error { color: var(--high); } .sev-warning, .sev-warn { color: var(--med); }
+.problems { border: 1px solid var(--high); border-radius: 10px; padding: .7rem 1rem; margin-top: 1rem; }
+.meta { color: var(--soft); font-size: .85rem; margin-top: 1rem; }
+.error { color: var(--high); }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Collab Docs Drafter</h1>
+  <p class="lede">Pick one of the invented sample releases. The cog drafts release notes from its evidence, links every claim to a source, and flags anything missing or conflicting. Every sample here is made up and describes no real release.</p>
+  <div class="status" id="status"><span class="dot" id="dot"></span><span id="statusText">Checking the cog…</span></div>
+
+  <section class="card" aria-label="Sample release">
+    <label for="sample">Sample release evidence</label>
+    <select id="sample"><option>Loading samples…</option></select>
+    <p class="about" id="about"></p>
+    <div class="actions">
+      <button type="button" class="primary" id="draft" disabled>Draft release notes</button>
+    </div>
+  </section>
+
+  <section aria-live="polite" id="result">
+    <div class="card"><p class="placeholder" style="margin:0">The draft will appear here.</p></div>
+  </section>
+</main>
+
+<script>
+// The page may be served under a prefix (e.g. on Tapas), so API calls are
+// built from the page's own folder instead of the site root.
+const API_BASE = (() => {
+  const p = location.pathname;
+  if (p.endsWith("/")) return p;
+  if (/\.html?$/.test(p)) return p.slice(0, p.lastIndexOf("/") + 1);
+  return p + "/";
+})();
+const $ = id => document.getElementById(id);
+let SAMPLES = [];
+
+// Build elements from plain text only: model output is untrusted (one sample
+// is a prompt-injection test), so it is never parsed as HTML.
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v; else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) {
+    if (k == null || k === false) continue;
+    el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+  return el;
+}
+// **bold** and `code`, as render_notes.py's Markdown would show them.
+function inline(text) {
+  return String(text ?? "").split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).filter(Boolean).map(part =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? h("strong", null, part.slice(2, -2)) :
+    part.startsWith("`") && part.endsWith("`") && part.length > 2 ? h("code", null, part.slice(1, -1)) :
+    document.createTextNode(part));
+}
+function links(ids, urls) {
+  const out = [];
+  (ids || []).forEach((id, i) => {
+    if (i) out.push(", ");
+    const u = urls[id];
+    out.push(u && /^https?:\/\//.test(u) ? h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, id) : id);
+  });
+  return out.length ? out : ["none"];
+}
+const isError = p => (p.severity || "error") === "error";
+
+function selected() { return SAMPLES.find(s => s.name === $("sample").value); }
+
+function showAbout() {
+  const s = selected();
+  $("about").textContent = s ? `${s.product} ${s.previous_tag} → ${s.target_tag} · ${s.channel} · ${s.sources.length} sources. ${s.notes || ""}` : "";
+}
+
+function problemList(problems) {
+  return h("ul", { class: "plain" }, problems.length ? problems.map(p =>
+    h("li", null, h("span", { class: `sev sev-${p.severity || "error"}` }, p.severity || "error"), " ",
+      h("code", null, p.check || "?"), ": ", p.detail || "")) : h("li", null, "none"));
+}
+
+// Same content and order as tools/render_notes.py: the public draft, then the
+// reviewer appendix.
+function renderDraft(payload, product) {
+  const rel = payload.release || {};
+  const version = rel.version || "?";
+  const card = h("section", { class: "card draft", "aria-label": "Draft release notes" },
+    h("span", { class: "draft-flag" }, "Draft · not approved"),
+    h("h2", null, `${product} ${version}`));
+  if (rel.channel === "prerelease") card.append(h("p", { class: "banner" }, h("strong", null, "Release candidate."), " This is not a stable release."));
+  card.append(h("p", { class: "version" }, `Version ${version}${rel.release_date ? ` · Released ${rel.release_date}` : ""}`));
+  if (payload.abstained) {
+    card.append(h("div", { class: "verdict v-med" }, h("h2", null, "The cog abstained"),
+      h("p", null, payload.abstain_reason || "(no reason given)")));
+  }
+  const intro = (payload.intro || {}).text;
+  if (intro) card.append(h("p", null, inline(intro)));
+  for (const e of payload.entries || []) {
+    card.append(h("h3", null, h("span", { class: "cat" }, (e.category || "").replace(/_/g, " ")), inline(e.title || ""),
+      e.review === "needs_owner_review" ? h("span", { class: "review" }, " (needs owner review)") : null));
+    card.append(h("p", null, inline((e.body || "").trim())));
+  }
+  if (!(payload.entries || []).length && !payload.abstained) card.append(h("p", { class: "placeholder" }, "No user-facing changes."));
+  const downloads = payload.downloads || [];
+  if (downloads.length) {
+    card.append(h("h3", null, "Downloads"), h("p", null, "Package and integrity filenames:"));
+    const groups = [];
+    for (const d of downloads) {
+      if (!groups.length || groups[groups.length - 1][0] !== d.platform) groups.push([d.platform, []]);
+      groups[groups.length - 1][1].push(d.filename);
+    }
+    card.append(h("ul", { class: "plain" }, groups.map(([plat, files]) =>
+      h("li", null, h("strong", null, plat), h("ul", { class: "plain" }, files.map(f => h("li", null, h("code", null, f))))))));
+  }
+  return card;
+}
+
+function renderAppendix(env, payload, urls) {
+  const card = h("section", { class: "card appendix", "aria-label": "Reviewer appendix" },
+    h("h2", null, "Reviewer appendix"), h("p", { class: "placeholder", style: "margin:0" }, "Not for publication."));
+  card.append(h("h3", null, "Problems the cog reported"), problemList(env.problems || []));
+  card.append(h("h3", null, "Claims and evidence"));
+  for (const e of payload.entries || []) {
+    card.append(h("h4", null, inline(e.title || ""), ` (${e.category}, ${e.review})`));
+    card.append(h("ul", { class: "plain" }, (e.claims || []).map(c => h("li", null, inline(c.text),
+      h("div", null, "Sources: ", links(c.source_ids, urls)),
+      h("span", { class: "quote" }, `“${c.evidence_quote || ""}”`)))));
+  }
+  if (!(payload.entries || []).length) card.append(h("p", { class: "placeholder" }, "No entries."));
+  card.append(h("p", null, "Release facts from: ", links((payload.release || {}).source_ids, urls)));
+  card.append(h("h3", null, "Excluded sources"), h("ul", { class: "plain" },
+    (payload.excluded || []).length ? payload.excluded.map(x => h("li", null, links(x.source_ids, urls), ` — ${x.reason}: ${x.note || ""}`)) : h("li", null, "none")));
+  card.append(h("h3", null, "Gaps and questions"), h("ul", { class: "plain" },
+    (payload.gaps || []).length ? payload.gaps.map(g => h("li", null, h("strong", null, g.kind), " (", links(g.source_ids, urls), `): ${g.detail || ""}`)) : h("li", null, "none")));
+  const b = env.binding || {};
+  const model = b.model_echoed || (b.record || {}).model;
+  const secs = (env.timing || {}).latency_s;
+  card.append(h("p", { class: "meta" }, `${(env.cog || {}).id || "cog"} ${(env.cog || {}).version || ""} · model ${model || "unknown"}` +
+    (secs ? ` · ${Math.round(secs)} s` : "")));
+  return card;
+}
+
+function render(env, sample) {
+  const box = $("result");
+  box.replaceChildren();
+  if (!env || env.envelope !== 1) {
+    const msg = env?.detail || env?.error?.detail || env?.error || "Something went wrong.";
+    box.append(h("div", { class: "card" }, h("p", { class: "error", style: "margin:0" }, typeof msg === "string" ? msg : JSON.stringify(msg))));
+    return;
+  }
+  const problems = env.problems || [];
+  const errs = problems.filter(isError);
+  if (env.ok === false || !env.payload || errs.length) {
+    const why = env.error ? `${env.error.code}: ${typeof env.error.detail === "string" ? env.error.detail : JSON.stringify(env.error.detail)}` : null;
+    box.append(h("div", { class: "card" },
+      h("div", { class: "verdict v-unsure" }, h("h2", null, "Can’t assess"),
+        h("p", null, "The cog’s own checks found an error in this answer, so no draft is shown. Try again, or draft these notes by hand.")),
+      why && !errs.length ? h("p", { class: "error" }, why) : null,
+      h("div", { class: "problems" }, h("strong", null, "Problems the cog reported"), problemList(problems))));
+    return;
+  }
+  const urls = Object.fromEntries((sample?.sources || []).map(s => [s.id, s.url]));
+  box.append(renderDraft(env.payload, sample?.product || "Collab Desktop"), renderAppendix(env, env.payload, urls));
+}
+
+async function draft() {
+  const sample = selected();
+  if (!sample) return;
+  $("draft").disabled = true;
+  $("sample").disabled = true;
+  const start = Date.now();
+  const elapsed = h("span", { class: "elapsed" }, "0:00");
+  $("result").replaceChildren(h("div", { class: "card" }, h("div", { class: "waiting" }, h("div", { class: "spinner" }),
+    h("div", null, h("strong", null, "Drafting… "), elapsed, h("br"),
+      h("span", { class: "placeholder" }, "This usually takes under a minute. Leave this page open.")))));
+  const timer = setInterval(() => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    elapsed.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }, 1000);
+  try {
+    const r = await fetch(API_BASE + "api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sample: sample.name }) });
+    let body; try { body = await r.json(); } catch { body = { error: `The server answered ${r.status} without a result.` }; }
+    render(body, sample);
+  } catch (e) {
+    render({ error: "Couldn’t reach the demo server." }, sample);
+  } finally {
+    clearInterval(timer);
+    $("draft").disabled = false;
+    $("sample").disabled = false;
+  }
+}
+
+async function loadSamples() {
+  try {
+    const r = await fetch(API_BASE + "api/samples");
+    SAMPLES = await r.json();
+    $("sample").replaceChildren(...SAMPLES.map(s =>
+      h("option", { value: s.name }, `${s.product} ${s.target_tag} — ${s.label}`)));
+    showAbout();
+    $("draft").disabled = false;
+  } catch {
+    $("sample").replaceChildren(h("option", null, "Couldn’t load the samples"));
+  }
+}
+
+async function health() {
+  try {
+    const r = await fetch(API_BASE + "api/health");
+    const body = await r.json();
+    const ok = r.ok && body.ok;
+    $("dot").className = "dot " + (ok ? "ok" : "bad");
+    $("statusText").textContent = ok ? "Ready" : `The model isn’t reachable: ${typeof body.detail === "string" ? body.detail : "unknown reason"}`;
+  } catch {
+    $("dot").className = "dot bad";
+    $("statusText").textContent = "Can’t reach the demo server.";
+  }
+}
+
+$("sample").onchange = showAbout;
+$("draft").onclick = draft;
+loadSamples();
+health();
+</script>
+</body>
+</html>
